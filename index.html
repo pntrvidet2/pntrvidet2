@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi" data-theme="macaron">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trang giới thiệu và lịch đóng góp GitHub của Vy Nguyen Tran Phuong.">
+  <title>Vy Nguyen Tran Phuong · GitHub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="assets/contributions.js"></script>
+  <script defer src="profile.js"></script>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="home" href="./"><span aria-hidden="true">♥</span> Vy Nguyen Tran Phuong</a>
+    <a class="github" href="https://github.com/pntrvidet2">GitHub</a>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="name">
+      <img class="cover" width="1200" height="390" src="assets/cover.svg"
+           alt="Hello Kitty chạy qua lại giữa những ngọn đồi hồng">
+      <div class="intro-content">
+        <div>
+          <p class="greeting"><span aria-hidden="true">✦</span> Xin chào, mình là</p>
+          <h1 id="name">Vy Nguyen Tran Phuong</h1>
+          <p class="handle">@pntrvidet2</p>
+        </div>
+        <fieldset class="themes">
+          <legend>Tông màu</legend>
+          <label title="Macaron"><input type="radio" name="theme" value="macaron" aria-label="Macaron" checked><span></span></label>
+          <label title="Hoa hồng"><input type="radio" name="theme" value="rose" aria-label="Hoa hồng"><span></span></label>
+          <label title="Hồng tím"><input type="radio" name="theme" value="orchid" aria-label="Hồng tím"><span></span></label>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="activity" aria-labelledby="activity-title">
+      <div class="activity-heading">
+        <div>
+          <h2 id="activity-title">Đóng góp GitHub</h2>
+          <p id="contribution-summary">Lịch hoạt động trong 12 tháng gần nhất</p>
+        </div>
+        <a href="https://github.com/pntrvidet2#contribution-activity">Xem trên GitHub</a>
+      </div>
+      <div class="calendar" id="calendar" hidden>
+        <div class="months" id="months" aria-hidden="true"></div>
+        <div class="weekdays" aria-hidden="true"><span>T2</span><span>T4</span><span>T6</span></div>
+        <div class="calendar-grid">
+          <div class="days" id="days" role="group" aria-label="Lịch đóng góp theo ngày. Dùng các phím mũi tên để chọn ngày."></div>
+          <span class="kitty-mini" id="kitty-mini" aria-hidden="true" hidden>
+            <img src="assets/kitty-mini.svg" alt="" width="36" height="36">
+          </span>
+        </div>
+      </div>
+      <p class="day-detail" id="day-detail" aria-live="polite"></p>
+      <div class="activity-footer">
+        <span id="snapshot"></span>
+        <div class="scale" aria-label="Mức đóng góp từ ít đến nhiều">
+          Ít <i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i> Nhiều
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer shell">Vy Nguyen Tran Phuong <span aria-hidden="true">♡</span></footer>
+</body>
+</html>
