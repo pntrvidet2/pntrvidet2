@@ -2,9 +2,7 @@
   <img src="./assets/cover.svg" width="950" alt="Hello Kitty chạy qua lại giữa những ngọn đồi hồng">
   <h1>Vy Nguyen Tran Phuong</h1>
   <p><a href="https://github.com/pntrvidet2">@pntrvidet2</a></p>
-  <a href="https://github.com/pntrvidet2#contribution-activity">
-    <img src="./assets/contributions.svg" width="950" alt="Lịch đóng góp GitHub màu hồng với Hello Kitty mini chạy qua các ô có hoạt động">
-  </a>
+  <img src="./assets/contributions.svg" width="950" alt="Lịch đóng góp màu hồng với Hello Kitty mini vấp ngã rồi đứng dậy khi chạm vào ô có hoạt động">
 </div>
 
 <details>

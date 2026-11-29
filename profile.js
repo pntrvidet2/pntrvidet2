@@ -26,7 +26,7 @@ const calendar = document.querySelector("#calendar");
 const summary = document.querySelector("#contribution-summary");
 const contributions = window.profileContributions;
 
-function animateCalendarKitty(grid, buttons, { duration, stops }) {
+function animateCalendarKitty(grid, buttons, { duration, stops, stumble }) {
   const sprite = document.querySelector("#kitty-mini");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   let animations = [];
@@ -46,15 +46,21 @@ function animateCalendarKitty(grid, buttons, { duration, stops }) {
         y: button.offsetTop + button.offsetHeight / 2,
       };
     });
+    const size = sprite.offsetWidth;
     const path = [
-      { offset: 0, x: 0, y: points[0].y },
-      ...points,
-      { offset: 1, x: grid.clientWidth, y: points.at(-1).y },
+      { offset: 0, x: 0, y: points[0].y, angle: 0 },
+      ...points.flatMap(({ offset, x, y }) => stumble.map(([delay, dx, dy, angle]) => ({
+        offset: offset + delay / duration,
+        x: x + size * dx,
+        y: y + size * dy,
+        angle,
+      }))),
+      { offset: 1, x: grid.clientWidth, y: points.at(-1).y, angle: 0 },
     ];
     const options = { duration, iterations: Infinity };
-    const run = sprite.animate(path.map(({ offset, x, y }) => ({
+    const run = sprite.animate(path.map(({ offset, x, y, angle }) => ({
       offset,
-      transform: `translate(${x}px, ${y}px)`,
+      transform: `translate(${x}px, ${y}px) rotate(${angle}deg)`,
     })), options);
     const fade = sprite.animate([
       { opacity: 0 }, { offset: 0.04, opacity: 1 }, { offset: 0.96, opacity: 1 }, { opacity: 0 },
@@ -62,7 +68,7 @@ function animateCalendarKitty(grid, buttons, { duration, stops }) {
     const clear = { transform: "scale(1)", boxShadow: "0 0 0 0 transparent" };
     const hits = stops.map(({ index, at }) => buttons[index].animate([
       { ...clear },
-      { offset: 0.011, transform: "scale(1.27)", boxShadow: "0 0 0 2px var(--accent)" },
+      { offset: 0.011, transform: "scale(1.16, .84)", boxShadow: "0 0 0 2px var(--accent)" },
       { offset: 0.036, ...clear },
       { ...clear },
     ], { ...options, delay: at * duration }));

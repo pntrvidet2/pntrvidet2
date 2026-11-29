@@ -47,7 +47,16 @@ const weeks = Math.ceil((firstDay + days.length) / 7);
 const tile = 17;
 const gridLeft = 25;
 const gridTop = 91;
-const duration = 14000;
+const duration = 16000;
+// Milliseconds after impact, horizontal and vertical movement in sprite widths, rotation.
+const stumble = [
+  [0, 0, 0, 0],
+  [120, 0.10, -0.10, 27],
+  [340, 0.30, 0.16, 96],
+  [710, 0.30, 0.16, 96],
+  [950, 0.25, -0.11, -12],
+  [1080, 0.34, 0, 0],
+];
 const position = (index) => ({
   column: Math.floor((index + firstDay) / 7),
   row: (index + firstDay) % 7,
@@ -62,9 +71,10 @@ days.forEach(([, count], index) => {
   const current = targets[span];
   if (current === -1 || count > days[current][1]) targets[span] = index;
 });
-const stops = targets.filter((index) => index !== -1).map((index) => ({
+const activeTargets = targets.filter((index) => index !== -1);
+const stops = activeTargets.map((index, order) => ({
   index,
-  at: Number((0.08 + 0.84 * (position(index).column + 0.5) / weeks).toFixed(4)),
+  at: Number(((order + 0.7) / (activeTargets.length + 0.65)).toFixed(4)),
 }));
 const hits = new Map(stops.map(({ index, at }) => [index, at]));
 const colors = ["#f8eaf0", "#f8c3d7", "#ee8ab1", "#d95791", "#a9346b"];
@@ -92,20 +102,23 @@ const legend = colors.map((color, index) =>
 let kitty = "";
 let kittyStyles = "";
 if (stops.length) {
-  const sprite = await readFile(new URL("kitty-mini.svg", assets), "utf8");
-  const art = sprite.replace(/^<svg[^>]*>\s*|\s*<\/svg>\s*$/g, "");
+  const sprite = await readFile(new URL("kitty-sticker.webp", assets));
+  const art = `data:image/webp;base64,${sprite.toString("base64")}`;
   const firstY = gridTop + position(stops[0].index).row * tile + 6.5;
   const lastY = gridTop + position(stops.at(-1).index).row * tile + 6.5;
-  const frame = (at, x, y) => `      ${(at * 100).toFixed(2)}% { transform: translate(${x}px, ${y}px); }`;
-  const path = stops.map(({ index, at }) => {
+  const size = 36;
+  const frame = (at, x, y, angle = 0) =>
+    `      ${(at * 100).toFixed(3)}% { transform: translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${angle}deg); }`;
+  const path = stops.flatMap(({ index, at }) => {
     const { column, row } = position(index);
-    return frame(at, gridLeft + column * tile + 6.5, gridTop + row * tile + 6.5);
+    const x = gridLeft + column * tile + 6.5;
+    const y = gridTop + row * tile + 6.5;
+    return stumble.map(([delay, dx, dy, angle]) => frame(at + delay / duration, x + size * dx, y + size * dy, angle));
   });
   kittyStyles = `  <style>
     .kitty-runner { display: none; pointer-events: none; }
     @media (prefers-reduced-motion: no-preference) {
       .kitty-runner { display: inline; animation: kitty-path ${duration}ms linear infinite, kitty-fade ${duration}ms linear infinite; }
-      .kitty-step { animation: kitty-step .46s ease-in-out infinite alternate; }
       .kitty-target { transform-box: fill-box; transform-origin: center; animation: kitty-hit ${duration}ms var(--hit-delay) linear infinite; }
     }
     @keyframes kitty-path {
@@ -115,14 +128,13 @@ ${[frame(0, gridLeft, firstY), ...path, frame(1, gridLeft + weeks * tile - 4, la
       0%, 100% { opacity: 0; }
       4%, 96% { opacity: 1; }
     }
-    @keyframes kitty-step { to { transform: translateY(-3px); } }
     @keyframes kitty-hit {
       0%, 3.6%, 100% { transform: scale(1); stroke: #a9346b; stroke-opacity: 0; }
-      1.1% { transform: scale(1.27); stroke: #a9346b; stroke-opacity: .85; }
+      1.1% { transform: scale(1.16, .84); stroke: #a9346b; stroke-opacity: .85; }
     }
   </style>\n`;
   kitty = `  <g class="kitty-runner" aria-hidden="true">
-    <g class="kitty-step"><g transform="translate(-18 -31)">${art}</g></g>
+    <image x="-18" y="-31" width="${size}" height="${size}" href="${art}"/>
   </g>\n`;
 }
 const chart = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 258" width="950" height="258" role="img" aria-labelledby="title">
@@ -142,7 +154,7 @@ ${kitty}</svg>
 `;
 
 await Promise.all([
-  writeFile(new URL("contributions.js", assets), `window.profileContributions = ${JSON.stringify({ total, days, kitty: { duration, stops } })};\n`),
+  writeFile(new URL("contributions.js", assets), `window.profileContributions = ${JSON.stringify({ total, days, kitty: { duration, stops, stumble } })};\n`),
   writeFile(new URL("contributions.svg", assets), chart),
 ]);
 console.log(`Saved ${days.length} days, ${total} contributions, through ${days.at(-1)[0]}.`);
